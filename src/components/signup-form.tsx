@@ -26,16 +26,35 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
       <CardContent>
         <form>
           <FieldGroup>
-            <Field>
-              <FieldLabel htmlFor="name">Full Name</FieldLabel>
-              <Input id="name" type="text" placeholder="John Doe" required />
-            </Field>
+            <div className="grid grid-cols-2 gap-4">
+              <Field>
+                <FieldLabel htmlFor="name">First Name</FieldLabel>
+                <Input
+                  id="name"
+                  type="text"
+                  placeholder="John"
+                  autoComplete="given-name"
+                  required
+                />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="name">Last Name</FieldLabel>
+                <Input
+                  id="name"
+                  type="text"
+                  placeholder="Doe"
+                  autoComplete="family-name"
+                  required
+                />
+              </Field>
+            </div>
             <Field>
               <FieldLabel htmlFor="email">Email</FieldLabel>
               <Input
                 id="email"
                 type="email"
-                placeholder="m@example.com"
+                placeholder="mail@example.com"
+                autoComplete="email"
                 required
               />
               <FieldDescription>
@@ -45,7 +64,12 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
             </Field>
             <Field>
               <FieldLabel htmlFor="password">Password</FieldLabel>
-              <Input id="password" type="password" required />
+              <Input
+                id="password"
+                type="password"
+                autoComplete="new-password"
+                required
+              />
               <FieldDescription>
                 Must be at least 8 characters long.
               </FieldDescription>
@@ -54,15 +78,17 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
               <FieldLabel htmlFor="confirm-password">
                 Confirm Password
               </FieldLabel>
-              <Input id="confirm-password" type="password" required />
+              <Input
+                id="confirm-password"
+                type="password"
+                autoComplete="new-password"
+                required
+              />
               <FieldDescription>Please confirm your password.</FieldDescription>
             </Field>
             <FieldGroup>
               <Field>
                 <Button type="submit">Create Account</Button>
-                <Button variant="outline" type="button">
-                  Sign up with Google
-                </Button>
                 <FieldDescription className="px-6 text-center">
                   Already have an account? <a href="#">Sign in</a>
                 </FieldDescription>
