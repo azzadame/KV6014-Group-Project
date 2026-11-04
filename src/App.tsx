@@ -1,7 +1,8 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom"
 
 import Home from "@/pages/Home"
-import SignUp from "./pages/SignUp"
+import SignUp from "@/pages/SignUp"
+import AuthCallback from "@/pages/AuthCallback.tsx"
 
 export function App() {
   return (
@@ -9,6 +10,7 @@ export function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/sign-up" element={<SignUp />}/>
+        <Route path="/auth/callback" element={<AuthCallback />} />
         <Route path="*" element={<p>Not Found</p>} />
       </Routes>
     </BrowserRouter>
