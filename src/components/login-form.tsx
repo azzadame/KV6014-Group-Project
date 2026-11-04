@@ -1,6 +1,6 @@
 import { cn } from "cn"
 import { Input } from "@/components/ui/input"
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import * as z from "zod"
 import * as React from "react"
 import { Controller, useForm } from "react-hook-form"
@@ -21,6 +21,7 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field"
+import { supabase } from "@/lib/supabaseClient.ts"
 
 const formSchema = z.object({
   email: z.email({ message: "Invalid email address" }),
@@ -31,6 +32,10 @@ export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
+  const [error, setError] = React.useState<string | null>(null)
+
+  const navigate = useNavigate()
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -39,8 +44,15 @@ export function LoginForm({
     },
   })
 
-  function onSubmit(data: z.infer<typeof formSchema>) {
-    console.log(data)
+  async function onSubmit(data: z.infer<typeof formSchema>) {
+    setError(null)
+    const { error } = await supabase.auth.signInWithPassword({
+      email: data.email,
+      password: data.password,
+    })
+
+    if (error) return setError(error.message)
+    navigate("/") // TODO: Change to dashboard redirect when implemented
   }
 
   return (
@@ -86,7 +98,7 @@ export function LoginForm({
                         className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
                       >
                         Forgot your password?
-                      </a>
+                      </a> {/* TODO: Implement password reset */}
                     </div>
                     <Input
                       id="password"
@@ -101,6 +113,7 @@ export function LoginForm({
                 )}
               />
               <Field>
+                <FieldError errors={error ? [{ message: error }] : []} />
                 <Button type="submit">Login</Button>
                 <FieldDescription className="text-center">
                   Don&apos;t have an account?{" "}
