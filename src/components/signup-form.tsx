@@ -21,6 +21,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { Link } from "react-router-dom"
 
 const formSchema = z
   .object({
@@ -221,7 +222,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
                 <FieldError errors={error ? [{ message: error }] : []} />
                 <Button type="submit">Create Account</Button>
                 <FieldDescription className="px-6 text-center">
-                  Already have an account? <a href="#">Sign in</a>
+                  Already have an account? <Link to={"/login"}>Login</Link>
                 </FieldDescription>
               </Field>
             </FieldGroup>
