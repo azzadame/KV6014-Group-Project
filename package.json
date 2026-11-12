@@ -1,7 +1,7 @@
 {
   "name": "KV6014-Group-Project",
-  "private": true,
   "version": "0.0.1",
+  "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "gen-types": "supabase gen types --lang=typescript > src/lib/database.types.ts && oxfmt src/lib/database.types.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -40,9 +41,10 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.7",
     "globals": "^17",
+    "oxfmt": "^0.78.0",
     "prettier": "^3.9.10",
     "prettier-plugin-tailwindcss": "^0.8.1",
-    "supabase": "^2.122.0",
+    "supabase": "^3.0.0",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8",
     "vite": "^8"
