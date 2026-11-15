@@ -1,26 +1,26 @@
 import { cn } from "cn"
-import { Input } from "@/components/ui/input"
+import { Input } from "@/components/ui/input.tsx"
 import { Link, useNavigate } from "react-router-dom"
 import * as z from "zod"
 import * as React from "react"
 import { Controller, useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/ui/button.tsx"
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card"
+} from "@/components/ui/card.tsx"
 import {
   Field,
   FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
-} from "@/components/ui/field"
+} from "@/components/ui/field.tsx"
 import { supabase } from "@/lib/supabaseClient.ts"
 
 const formSchema = z.object({
