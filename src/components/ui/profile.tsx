@@ -36,16 +36,14 @@ export function Profile({ className }: ProfileProps) {
           setFullName(
             [data.first_name, data.last_name].filter(Boolean).join(" "),
           )
-          setSavedBio(data.bio?.trim() ?? "")
+          const profileBio = data.bio?.trim() ?? ""
+          setSavedBio(profileBio)
+          setBio(profileBio)
         }
       }
       fetchProfile().catch(console.error)
     }
   }, [user])
-
-  useEffect(() => {
-    setBio(savedBio)
-  }, [savedBio])
 
   if (!user) {
     return (
@@ -177,7 +175,7 @@ export function Profile({ className }: ProfileProps) {
             <div className="space-y-2">
               <textarea
                 aria-label="Bio"
-                className="min-h-24 w-full resize-y rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="min-h-24 w-full resize-y rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                 value={bio}
                 onChange={(event) => setBio(event.target.value)}
               />
