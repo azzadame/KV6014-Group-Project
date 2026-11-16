@@ -4,15 +4,22 @@ import Home from "@/pages/Home"
 import SignUp from "@/pages/SignUp"
 import AuthCallback from "@/pages/AuthCallback.tsx"
 import Login from "@/pages/Login.tsx"
+import Opportunities from "@/pages/Opportunities.tsx"
+import Opportunity from "@/pages/Opportunity.tsx"
+import Navbar from "@/components/navbar/navbar.tsx"
 
 export function App() {
   return (
     <BrowserRouter>
+      <Navbar />
+
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/sign-up" element={<SignUp />}/>
         <Route path="/auth/callback" element={<AuthCallback />} />
+        <Route path="/opportunities" element={<Opportunities />} />
+        <Route path="/opportunities/:id" element={<Opportunity />} />
         <Route path="*" element={<p>Not Found</p>} />
       </Routes>
     </BrowserRouter>
