@@ -15,32 +15,48 @@ type ProfileProps = {
   className?: string
 }
 
-function getMetadataString(value: unknown) {
-  return typeof value === "string" && value.trim() ? value.trim() : undefined
-}
-
 export function Profile({ className }: ProfileProps) {
   const { user } = useAuth()
-  const savedBio = getMetadataString(user?.user_metadata.bio) ?? ""
-  const [bio, setBio] = useState(savedBio)
+  const [fullName, setFullName] = useState<string>("")
+  const [savedBio, setSavedBio] = useState("")
+  const [bio, setBio] = useState("")
   const [isEditingBio, setIsEditingBio] = useState(false)
   const [isSavingBio, setIsSavingBio] = useState(false)
   const [bioError, setBioError] = useState<string>()
 
   useEffect(() => {
+    if (user) {
+      const fetchProfile = async () => {
+        const { data } = await supabase
+          .from("profiles")
+          .select("first_name, last_name, bio")
+          .eq("id", user.id)
+          .single()
+        if (data) {
+          setFullName(
+            [data.first_name, data.last_name].filter(Boolean).join(" "),
+          )
+          setSavedBio(data.bio?.trim() ?? "")
+        }
+      }
+      fetchProfile().catch(console.error)
+    }
+  }, [user])
+
+  useEffect(() => {
     setBio(savedBio)
-  }, [user?.id, savedBio])
+  }, [savedBio])
 
   if (!user) {
     return (
       <Card className={className}>
-        <CardHeader className="items-center text-center">
+        <CardHeader className="flex flex-col gap-2 items-center text-center">
           <div
             aria-hidden="true"
             className="flex size-20 items-center justify-center rounded-full bg-secondary text-2xl font-semibold text-secondary-foreground"
           >
             <UserRound className="size-8" />
-          </div> 
+          </div>
           <CardTitle className="text-xl">Your profile</CardTitle>
           <CardDescription>Account profile</CardDescription>
         </CardHeader>
@@ -53,16 +69,10 @@ export function Profile({ className }: ProfileProps) {
     )
   }
 
-  const metadata = user.user_metadata
-  const firstName = getMetadataString(metadata.first_name)
-  const lastName = getMetadataString(metadata.last_name)
-  const name =
-    [firstName, lastName].filter(Boolean).join(" ") ||
-    getMetadataString(metadata.full_name) ||
-    getMetadataString(metadata.name) ||
-    "Your profile"
-  const initials = name
+  const name = fullName || user.email || "User"
+  const initials = fullName
     .split(/\s+/)
+    .filter(Boolean)
     .map((part) => part[0])
     .join("")
     .slice(0, 2)
@@ -74,20 +84,29 @@ export function Profile({ className }: ProfileProps) {
   })
 
   async function saveBio() {
+    if (!user) return
     setIsSavingBio(true)
     setBioError(undefined)
 
     try {
       const updatedBio = bio.trim()
-      const { error } = await supabase.auth.updateUser({
-        data: { bio: updatedBio },
-      })
+      const { data, error } = await supabase
+        .from("profiles")
+        .update({ bio: updatedBio })
+        .eq("id", user.id)
+        .select("bio")
 
       if (error) {
         setBioError(error.message)
         return
       }
 
+      if (!data || data.length === 0) {
+        setBioError("Could not save: no profile row found for this user.")
+        return
+      }
+
+      setSavedBio(updatedBio)
       setBio(updatedBio)
       setIsEditingBio(false)
     } catch (error) {
@@ -101,7 +120,7 @@ export function Profile({ className }: ProfileProps) {
 
   return (
     <Card className={className}>
-      <CardHeader className="items-center text-center">
+      <CardHeader className="flex flex-col gap-2 items-center text-center">
         <div
           aria-hidden="true"
           className="flex size-20 items-center justify-center rounded-full bg-secondary text-2xl font-semibold text-secondary-foreground"
