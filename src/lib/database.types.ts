@@ -307,6 +307,7 @@ export type Database = {
       };
       profiles: {
         Row: {
+          bio: string | null;
           created_at: string;
           first_name: string;
           id: string;
@@ -315,6 +316,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          bio?: string | null;
           created_at?: string;
           first_name?: string;
           id: string;
@@ -322,6 +324,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          bio?: string | null;
           created_at?: string;
           first_name?: string;
           id?: string;
