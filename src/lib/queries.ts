@@ -11,6 +11,16 @@ const opportunitySelect = `
     id,
     first_name,
     last_name
+  ),
+  team:opportunity_teams (
+    role,
+    researcher:researchers (
+      profile:profiles (
+        id,
+        first_name,
+        last_name
+      )
+    )
   )
 `
 
