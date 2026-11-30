@@ -71,7 +71,16 @@ export default function Opportunity() {
         <div className="w-full max-w-(--breakpoint-xl) px-4 sm:px-6 lg:px-8">
           <div className="mb-4 flex justify-between">
             <h1 className="mb-4 text-3xl font-bold">{opportunity.title}</h1>
-            <Button>Start Application</Button>{" "}
+            <Button
+              nativeButton={false}
+              render={
+                <Link
+                  to={`/opportunities/${opportunity.id}/apply`}
+                />
+              }
+            >
+              Start Application
+            </Button>
             {/* TODO: Move button to more optimal place */}
           </div>
           <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">

@@ -8,6 +8,8 @@ import UserProfile from "@/pages/UserProfile"
 import Opportunities from "@/pages/Opportunities.tsx"
 import Opportunity from "@/pages/Opportunity.tsx"
 import Navbar from "@/components/navbar/navbar.tsx"
+import Application from "@/pages/Applicaition.tsx"
+import ProtectedRoute from "@/components/protected-route.tsx"
 
 export function App() {
   return (
@@ -22,6 +24,11 @@ export function App() {
         <Route path="/profile" element={<UserProfile />} />
         <Route path="/opportunities" element={<Opportunities />} />
         <Route path="/opportunities/:id" element={<Opportunity />} />
+        <Route path="/opportunities/:id/apply" element={
+          <ProtectedRoute>
+            <Application />
+          </ProtectedRoute>
+          } />
         <Route path="*" element={<p>Not Found</p>} />
       </Routes>
     </BrowserRouter>
