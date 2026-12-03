@@ -1,9 +1,9 @@
-import type { Tables } from "@/lib/database.types.ts"
+import type { Json, Tables } from "@/lib/database.types.ts"
 import { useMemo } from "react"
 import { buildDynamicSchema } from "@/lib/buildDynamicSchema.ts"
 import { Controller, useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Field, FieldError, FieldLabel } from "@/components/ui/field.tsx"
+import { Field, FieldError } from "@/components/ui/field.tsx"
 import { Input } from "@/components/ui/input.tsx"
 import { Textarea } from "@/components/ui/textarea.tsx"
 import { RadioGroup } from "@base-ui/react"
@@ -11,15 +11,18 @@ import { RadioGroupItem } from "@/components/ui/radio-group.tsx"
 import { Label } from "./ui/label"
 import { Checkbox } from "@/components/ui/checkbox.tsx"
 import { Button } from "@/components/ui/button.tsx"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card.tsx"
 
 type DynamicScreeningFormProps = {
   questions: Tables<"screening_questions">[]
-  onSubmit: (answers: { question_id: string; answer: unknown }[]) => void
+  onSubmit: (answers: { [key: string]: Json }[]) => void | Promise<void>
+  submissionError?: string | null
 }
 
 export function DynamicScreeningForm({
   questions,
   onSubmit,
+  submissionError,
 }: DynamicScreeningFormProps) {
   const sortedQuestions = useMemo(() => {
     return [...questions].sort((a, b) => a.position - b.position)
@@ -35,33 +38,55 @@ export function DynamicScreeningForm({
     defaultValues,
   })
 
-  const handleSubmit = (data: Record<string, unknown>) => {
+  const handleSubmit = async (data: Record<string, unknown>) => {
     const answers = sortedQuestions.map((question) => ({
-      question_id: question.id,
-      answer: data[question.id],
+      [question.id]: data[question.id] as Json
     }))
-    onSubmit(answers)
+    await onSubmit(answers)
   }
 
-  // TODO: CSS styling
   return (
-    <form onSubmit={form.handleSubmit(handleSubmit)}>
-      {sortedQuestions.map((question) => (
-        <Controller
-          key={question.id}
-          name={question.id}
-          control={form.control}
-          render={({ field, fieldState }) => (
-            <Field>
-              <FieldLabel htmlFor={question.id}>{question.prompt}</FieldLabel>
-              {renderInputField(question, field)}
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
-          )}
-        />
-      ))}
-      <Button type="submit">Submit</Button>
-    </form>
+    <div className="flex min-h-[calc(100vh-4rem)] w-full items-center justify-center p-4">
+      <form
+        onSubmit={form.handleSubmit(handleSubmit)}
+        className="w-full max-w-6xl space-y-4"
+      >
+        {sortedQuestions.map((question) => (
+          <Card>
+            <Controller
+              key={question.id}
+              name={question.id}
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field>
+                  <CardHeader>
+                    <CardTitle>{question.prompt}</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    {renderInputField(question, field)}
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </CardContent>
+                </Field>
+              )}
+            />
+          </Card>
+        ))}
+        {submissionError && (
+          <p className="text-sm text-destructive" role="alert">
+            Could not submit application: {submissionError}
+          </p>
+        )}
+        <Button
+          type="submit"
+          className="w-full"
+          disabled={form.formState.isSubmitting}
+        >
+          {form.formState.isSubmitting ? "Submitting..." : "Submit Application"}
+        </Button>
+      </form>
+    </div>
   )
 
   function renderInputField(
