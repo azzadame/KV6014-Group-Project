@@ -23,7 +23,7 @@ const Navbar = () => {
 
   const [fullName, setFullName] = useState<string | null>(null);
 
-  const excludePaths = ["/login/", "/sign-up", "/auth/callback"];
+  const excludePaths = ["/login/", "/sign-up", "/auth/callback", "/onboarding"];
 
   useEffect(() => {
     if (session) {
