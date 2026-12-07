@@ -27,39 +27,18 @@ export function App() {
         <Route path="/sign-up" element={<SignUp />} />
         <Route path="/auth/callback" element={<AuthCallback />} />
         <Route element={<OnboardingGuard />}>
-          <Route path="/" element={<Home />} />
-          <Route path="/onboarding" element={<Onboarding />} />
-          <Route path="/profile" element={<UserProfile />} />
-          <Route path="/applications" element={<Applications />} />
-          <Route
-            path="/current-studies"
-            element={
-              <ProtectedRoute>
-                <CurrentStudies />
-              </ProtectedRoute>
-            }
-          />
-          <Route path="/researchers/:id" element={<Feedback />} />
-          <Route path="/opportunities" element={<Opportunities />} />
-          <Route
-            path="/opportunities/create"
-            element={
-              <ProtectedRoute>
-                <CreateOpportunity />
-              </ProtectedRoute>
-            }
-          />
-          <Route path="/opportunities/:id" element={<Opportunity />} />
-          <Route
-            path="/opportunities/:id/apply"
-            element={
-              <ProtectedRoute>
-                <Application />
-              </ProtectedRoute>
-            }
-          />
-        </Route>
+        <Route path="/" element={<Home />} />
+        <Route path="/onboarding" element={<Onboarding />} />
+        <Route path="/profile" element={<UserProfile />} />
+        <Route path="/applications" element={<Applications />} />
+        <Route path="/current-studies"element={<CurrentStudies/> } />
+        <Route path="/researchers/:id" element={<Feedback />} />
+        <Route path="/opportunities" element={<Opportunities />} />
+        <Route path="/opportunities/create" element={<CreateOpportunity />} />
+        <Route path="/opportunities/:id" element={<Opportunity />} />
+        <Route path="/opportunities/:id/apply" element={<Application />} />
         <Route path="*" element={<p>Not Found</p>} />
+      </Route>
       </Routes>
     </BrowserRouter>
   )
