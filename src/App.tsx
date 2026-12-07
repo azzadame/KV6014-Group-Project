@@ -13,6 +13,7 @@ import Application from "@/pages/Applicaition.tsx"
 import ProtectedRoute from "@/components/protected-route.tsx"
 import { OnboardingGuard } from "@/components/onboarding-guard.tsx"
 import Onboarding from "@/pages/Onboarding.tsx"
+import CreateOpportunity from "@/pages/CreateOpportunity.tsx"
 
 export function App() {
   return (
@@ -29,6 +30,14 @@ export function App() {
           <Route path="/profile" element={<UserProfile />} />
           <Route path="/researchers/:id" element={<Feedback />} />
           <Route path="/opportunities" element={<Opportunities />} />
+          <Route
+            path="/opportunities/create"
+            element={
+              <ProtectedRoute>
+                <CreateOpportunity />
+              </ProtectedRoute>
+            }
+          />
           <Route path="/opportunities/:id" element={<Opportunity />} />
           <Route
             path="/opportunities/:id/apply"
