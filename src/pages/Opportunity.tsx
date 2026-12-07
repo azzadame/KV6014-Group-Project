@@ -73,6 +73,7 @@ export default function Opportunity() {
             <h1 className="mb-4 text-3xl font-bold">{opportunity.title}</h1>
             <Button
               nativeButton={false}
+               {/* TODO: Disable Button if already applied*/}
               render={
                 <Link
                   to={`/opportunities/${opportunity.id}/apply`}

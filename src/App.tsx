@@ -15,6 +15,7 @@ import { OnboardingGuard } from "@/components/onboarding-guard.tsx"
 import Onboarding from "@/pages/Onboarding.tsx"
 import CreateOpportunity from "@/pages/CreateOpportunity.tsx"
 import Applications from "@/pages/Applications.tsx"
+import CurrentStudies from "@/pages/CurrentStudies.tsx"
 
 export function App() {
   return (
@@ -30,6 +31,14 @@ export function App() {
           <Route path="/onboarding" element={<Onboarding />} />
           <Route path="/profile" element={<UserProfile />} />
           <Route path="/applications" element={<Applications />} />
+          <Route
+            path="/current-studies"
+            element={
+              <ProtectedRoute>
+                <CurrentStudies />
+              </ProtectedRoute>
+            }
+          />
           <Route path="/researchers/:id" element={<Feedback />} />
           <Route path="/opportunities" element={<Opportunities />} />
           <Route
