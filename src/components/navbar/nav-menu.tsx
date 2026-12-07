@@ -12,7 +12,8 @@ import {
 
 const navigationItems = [
   { title: "Home", href: "/" },
-  { title: "Browse Studies", href: "/opportunities" }
+  { title: "Browse Studies", href: "/opportunities" },
+  { title: "Applications", href: "/applications" },
 ];
 
 export const NavMenu = (props: ComponentProps<typeof NavigationMenu>) => (

@@ -14,6 +14,7 @@ import ProtectedRoute from "@/components/protected-route.tsx"
 import { OnboardingGuard } from "@/components/onboarding-guard.tsx"
 import Onboarding from "@/pages/Onboarding.tsx"
 import CreateOpportunity from "@/pages/CreateOpportunity.tsx"
+import Applications from "@/pages/Applications.tsx"
 
 export function App() {
   return (
@@ -28,6 +29,7 @@ export function App() {
           <Route path="/" element={<Home />} />
           <Route path="/onboarding" element={<Onboarding />} />
           <Route path="/profile" element={<UserProfile />} />
+          <Route path="/applications" element={<Applications />} />
           <Route path="/researchers/:id" element={<Feedback />} />
           <Route path="/opportunities" element={<Opportunities />} />
           <Route
