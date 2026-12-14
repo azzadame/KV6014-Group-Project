@@ -13,42 +13,109 @@ import { supabase } from "@/lib/supabaseClient"
 
 type ProfileProps = {
   className?: string
+  profileId?: string
+  fallbackName?: string
+  readOnly?: boolean
 }
 
-export function Profile({ className }: ProfileProps) {
+export function Profile({
+  className,
+  profileId,
+  fallbackName,
+  readOnly = false,
+}: ProfileProps) {
   const { user } = useAuth()
   const [fullName, setFullName] = useState<string>("")
+  const [joinedAt, setJoinedAt] = useState<string | null>(null)
   const [savedBio, setSavedBio] = useState("")
   const [bio, setBio] = useState("")
   const [isEditingBio, setIsEditingBio] = useState(false)
   const [isSavingBio, setIsSavingBio] = useState(false)
   const [bioError, setBioError] = useState<string>()
+  const [profileError, setProfileError] = useState<string>()
+  const [isLoadingProfile, setIsLoadingProfile] = useState(Boolean(profileId))
 
   useEffect(() => {
-    if (user) {
-      const fetchProfile = async () => {
-        const { data } = await supabase
-          .from("profiles")
-          .select("first_name, last_name, bio")
-          .eq("id", user.id)
-          .single()
-        if (data) {
+    const targetProfileId = profileId ?? user?.id
+    if (!targetProfileId) return
+
+    let active = true
+
+    const fetchProfile = async () => {
+      setIsLoadingProfile(true)
+      setProfileError(undefined)
+      setFullName("")
+      setJoinedAt(null)
+      setSavedBio("")
+      setBio("")
+
+      try {
+        if (profileId) {
+          const { data, error } = await supabase
+            .from("researchers")
+            .select(
+              "bio, profile:profiles(first_name, last_name, bio, created_at)"
+            )
+            .eq("profile_id", profileId)
+            .maybeSingle()
+
+          if (!active) return
+          if (error) throw error
+          if (!data) {
+            setProfileError("Researcher profile not found.")
+            return
+          }
+
           setFullName(
-            [data.first_name, data.last_name].filter(Boolean).join(" "),
+            [data.profile?.first_name, data.profile?.last_name]
+              .filter(Boolean)
+              .join(" ")
           )
+          setJoinedAt(data.profile?.created_at ?? null)
+          const profileBio = data.bio?.trim() || data.profile?.bio?.trim() || ""
+          setSavedBio(profileBio)
+          setBio(profileBio)
+          return
+        }
+
+        const { data, error } = await supabase
+          .from("profiles")
+          .select("first_name, last_name, bio, created_at")
+          .eq("id", targetProfileId)
+          .single()
+
+        if (!active) return
+        if (error) throw error
+        if (active && data) {
+          setFullName(
+            [data.first_name, data.last_name].filter(Boolean).join(" ")
+          )
+          setJoinedAt(data.created_at)
           const profileBio = data.bio?.trim() ?? ""
           setSavedBio(profileBio)
           setBio(profileBio)
         }
+      } catch (error) {
+        if (active) {
+          setProfileError(
+            error instanceof Error ? error.message : "Unable to load profile."
+          )
+        }
+      } finally {
+        if (active) setIsLoadingProfile(false)
       }
-      fetchProfile().catch(console.error)
     }
-  }, [user])
 
-  if (!user) {
+    fetchProfile()
+    return () => {
+      active = false
+    }
+  }, [profileId, user?.id])
+
+  if (!user && !profileId) {
     return (
       <Card className={className}>
-        <CardHeader className="flex flex-col gap-2 items-center text-center">
+        <CardHeader className="flex flex-col items-center gap-2 text-center">
           <div
             aria-hidden="true"
             className="flex size-20 items-center justify-center rounded-full bg-secondary text-2xl font-semibold text-secondary-foreground"
@@ -67,22 +134,28 @@ export function Profile({ className }: ProfileProps) {
     )
   }
 
-  const name = fullName || user.email || "User"
-  const initials = fullName
+  const name =
+    fullName ||
+    fallbackName ||
+    (readOnly ? "Researcher" : user?.email || "User")
+  const initials = name
     .split(/\s+/)
     .filter(Boolean)
     .map((part) => part[0])
     .join("")
     .slice(0, 2)
     .toUpperCase()
-  const joinedDate = new Date(user.created_at).toLocaleDateString(undefined, {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  })
+  const joinedDateValue = joinedAt ?? user?.created_at
+  const joinedDate = joinedDateValue
+    ? new Date(joinedDateValue).toLocaleDateString(undefined, {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      })
+    : null
 
   async function saveBio() {
-    if (!user) return
+    if (!user || readOnly) return
     setIsSavingBio(true)
     setBioError(undefined)
 
@@ -109,7 +182,7 @@ export function Profile({ className }: ProfileProps) {
       setIsEditingBio(false)
     } catch (error) {
       setBioError(
-        error instanceof Error ? error.message : "Unable to save your bio.",
+        error instanceof Error ? error.message : "Unable to save your bio."
       )
     } finally {
       setIsSavingBio(false)
@@ -118,7 +191,7 @@ export function Profile({ className }: ProfileProps) {
 
   return (
     <Card className={className}>
-      <CardHeader className="flex flex-col gap-2 items-center text-center">
+      <CardHeader className="flex flex-col items-center gap-2 text-center">
         <div
           aria-hidden="true"
           className="flex size-20 items-center justify-center rounded-full bg-secondary text-2xl font-semibold text-secondary-foreground"
@@ -126,10 +199,12 @@ export function Profile({ className }: ProfileProps) {
           {initials || <UserRound className="size-8" />}
         </div>
         <CardTitle className="text-xl">{name}</CardTitle>
-        <CardDescription>Account profile</CardDescription>
+        <CardDescription>
+          {readOnly ? "Researcher profile" : "Account profile"}
+        </CardDescription>
       </CardHeader>
       <CardContent className="gap-4">
-        {user.email && (
+        {!readOnly && user?.email && (
           <div className="flex items-center gap-3">
             <Mail
               aria-hidden="true"
@@ -148,15 +223,18 @@ export function Profile({ className }: ProfileProps) {
           />
           <div>
             <p className="text-xs text-muted-foreground">Member since</p>
-            <p>{joinedDate}</p>
+            <p>{joinedDate ?? "—"}</p>
           </div>
         </div>
-        <section className="space-y-2 border-t pt-4" aria-labelledby="profile-bio">
+        <section
+          className="space-y-2 border-t pt-4"
+          aria-labelledby="profile-bio"
+        >
           <div className="flex items-center justify-between gap-2">
             <h3 id="profile-bio" className="text-sm font-medium">
               Bio
             </h3>
-            {!isEditingBio && (
+            {!readOnly && !isEditingBio && (
               <Button
                 type="button"
                 variant="outline"
@@ -171,7 +249,14 @@ export function Profile({ className }: ProfileProps) {
               </Button>
             )}
           </div>
-          {isEditingBio ? (
+          {profileError && (
+            <p className="text-sm text-destructive" role="alert">
+              Unable to load profile: {profileError}
+            </p>
+          )}
+          {isLoadingProfile ? (
+            <p className="text-sm text-muted-foreground">Loading profile...</p>
+          ) : isEditingBio ? (
             <div className="space-y-2">
               <textarea
                 aria-label="Bio"
@@ -209,7 +294,7 @@ export function Profile({ className }: ProfileProps) {
               </div>
             </div>
           ) : (
-            <p className="whitespace-pre-wrap text-sm text-muted-foreground">
+            <p className="text-sm whitespace-pre-wrap text-muted-foreground">
               {savedBio || "No bio added yet."}
             </p>
           )}

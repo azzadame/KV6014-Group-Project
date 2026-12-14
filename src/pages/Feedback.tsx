@@ -1,8 +1,9 @@
 import { useState, type FormEvent, type ReactNode } from "react"
 import { Link, useLocation, useParams } from "react-router-dom"
-import { Star, UserRound } from "lucide-react"
+import { Star } from "lucide-react"
 import { useAuth } from "@/AuthContext"
 import { Button } from "@/components/ui/button"
+import { Profile } from "@/components/ui/profile"
 import {
   Card,
   CardContent,
@@ -11,11 +12,6 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 
-type ProfileData = {
-  name: string
-  bio: string
-}
-
 type ProfileFeedback = {
   id: string
   profileId: string
@@ -23,17 +19,6 @@ type ProfileFeedback = {
   rating: number
   comment: string
   date: string
-}
-
-const demoProfiles: Record<string, ProfileData> = {
-  "amara-okafor": {
-    name: "Amara Okafor",
-    bio: "Researcher focused on community health and accessible healthcare.",
-  },
-  "daniel-mercer": {
-    name: "Daniel Mercer",
-    bio: "Environmental researcher working on sustainable urban futures.",
-  },
 }
 
 const initialFeedback: ProfileFeedback[] = [
@@ -143,10 +128,7 @@ export default function Feedback({
 
   const passedName = location.state?.profileName as string | undefined
   const targetId = profileId ?? routeId
-  const profile = demoProfiles[targetId] ?? {
-    name: passedName || profileName || "Researcher",
-    bio: "Researcher profile",
-  }
+
   const profileFeedback = [
     ...getSeedFeedback(targetId),
     ...newFeedback.filter((item) => item.profileId === targetId),
@@ -240,27 +222,11 @@ export default function Feedback({
           role="tabpanel"
         >
           {profileContent ?? (
-            <Card>
-              <CardHeader className="flex flex-row items-center gap-4">
-                <div
-                  aria-hidden="true"
-                  className="flex size-16 shrink-0 items-center justify-center rounded-full bg-secondary text-xl font-semibold text-secondary-foreground"
-                >
-                  {profile.name
-                    .split(/\s+/)
-                    .map((part) => part[0])
-                    .join("")
-                    .slice(0, 2)
-                    .toUpperCase() || <UserRound className="size-7" />}
-                </div>
-                <div className="min-w-0">
-                  <CardTitle className="text-xl">{profile.name}</CardTitle>
-                  <CardDescription className="mt-1">
-                    {profile.bio}
-                  </CardDescription>
-                </div>
-              </CardHeader>
-            </Card>
+            <Profile
+              profileId={targetId}
+              fallbackName={passedName || profileName}
+              readOnly
+            />
           )}
           <Card>
             <CardContent className="flex flex-row flex-wrap items-center justify-between gap-3">
