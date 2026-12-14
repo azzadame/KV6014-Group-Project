@@ -51,28 +51,37 @@ export function Profile({
 
       try {
         if (profileId) {
-          const { data, error } = await supabase
-            .from("researchers")
-            .select(
-              "bio, profile:profiles(first_name, last_name, bio, created_at)"
-            )
-            .eq("profile_id", profileId)
+          const { data: profileData, error: profileQueryError } = await supabase
+            .from("profiles")
+            .select("first_name, last_name, bio, created_at")
+            .eq("id", profileId)
             .maybeSingle()
 
           if (!active) return
-          if (error) throw error
-          if (!data) {
-            setProfileError("Researcher profile not found.")
+          if (profileQueryError) throw profileQueryError
+          if (!profileData) {
+            setProfileError("Profile not found.")
             return
           }
 
+          const { data: researcherData, error: researcherQueryError } =
+            await supabase
+              .from("researchers")
+              .select("bio")
+              .eq("profile_id", profileId)
+              .maybeSingle()
+
+          if (!active) return
+          if (researcherQueryError) throw researcherQueryError
+
           setFullName(
-            [data.profile?.first_name, data.profile?.last_name]
+            [profileData.first_name, profileData.last_name]
               .filter(Boolean)
               .join(" ")
           )
-          setJoinedAt(data.profile?.created_at ?? null)
-          const profileBio = data.bio?.trim() || data.profile?.bio?.trim() || ""
+          setJoinedAt(profileData.created_at)
+          const profileBio =
+            researcherData?.bio?.trim() || profileData.bio?.trim() || ""
           setSavedBio(profileBio)
           setBio(profileBio)
           return
@@ -199,9 +208,7 @@ export function Profile({
           {initials || <UserRound className="size-8" />}
         </div>
         <CardTitle className="text-xl">{name}</CardTitle>
-        <CardDescription>
-          {readOnly ? "Researcher profile" : "Account profile"}
-        </CardDescription>
+        {!readOnly && <CardDescription>Account profile</CardDescription>}
       </CardHeader>
       <CardContent className="gap-4">
         {!readOnly && user?.email && (
