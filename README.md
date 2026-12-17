@@ -1,5 +1,24 @@
 # KV6014 Group Project
 
+## Demonstration
+1. Follow the [initial setup](#initial-setup) steps.
+2. Follow the [database setup](#database-setup) steps.
+3. Seed the database:
+   - Populate .env.local with the Supabase service role key.  
+   (This can be found in the Supabase studio under Project Settings > API Keys > Secret Keys.)  
+   Example:
+   ```env
+   VITE_SUPABASE_SERVICE_ROLE_KEY=sb_secret_N7UND••••••••••••••••
+   ```
+   - Run the following command to seed the database:
+   ```bash
+   pnpm run seed
+   ```
+4. Run the project using the following command:
+   ```bash
+   pnpm run dev
+   ```
+
 ## Repository Rules
 - Direct commits to main will be rejected.
   - Create a separate branch from main and commit to that instead.
@@ -48,7 +67,7 @@ Follow the [steps above](#initial-setup) first.
 1. Install docker desktop ([here](https://docs.docker.com/desktop/setup/install/windows-install/))
 2. Run the Supabase local services
    ```bash
-   supabase start
+   pnpm supabase start
    ```
 3. Open the local database dashboard ([here](http://127.0.0.1:54323))
    The link should be the one provided if not check the terminal output for
@@ -64,7 +83,8 @@ Follow the [steps above](#initial-setup) first.
    Click the link right of `Studio`
 4. Create the file `.env.local` in the root directory (Same directory that contains `package.json`)
 5. Populate `.env.local` with the connection details from the local Supabase studio.  
-   Click the connect button in the top left or press `O` then `C` on your keyboard.
+   Click the connect button in the top left or press `O` then `C` on your keyboard.  
+   Ensure that Vite is selected as the framework.  
    <img width="766" height="792" alt="supabase_connection_annotated" src="https://github.com/user-attachments/assets/05f8ca3f-b176-4a3e-8334-00c31733d463" />
 
 ### Database Migrations
