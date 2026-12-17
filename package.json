@@ -10,7 +10,8 @@
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview",
-    "gen-types": "supabase gen types --lang=typescript > src/lib/database.types.ts && oxfmt src/lib/database.types.ts"
+    "gen-types": "supabase gen types --lang=typescript > src/lib/database.types.ts && oxfmt src/lib/database.types.ts",
+    "seed": "pnpm dlx tsx scripts/seed.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
