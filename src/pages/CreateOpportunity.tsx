@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react"
+import { useEffect, useState} from "react"
 import { Link, Navigate, useNavigate } from "react-router-dom"
 import { useAuth } from "@/AuthContext.tsx"
 import { supabase } from "@/lib/supabaseClient.ts"
@@ -151,7 +151,7 @@ export default function CreateOpportunity() {
     }
   }, [user])
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     setSubmitError(null)
     if (!user) {

@@ -72,7 +72,12 @@ export function Profile({
               .maybeSingle()
 
           if (!active) return
-          if (researcherQueryError) throw researcherQueryError
+          if (researcherQueryError) {
+          console.error("Failed to load profile", researcherQueryError)
+          setProfileError(researcherQueryError.message)
+          return
+         }
+    
 
           setFullName(
             [profileData.first_name, profileData.last_name]
@@ -115,7 +120,13 @@ export function Profile({
       }
     }
 
-    fetchProfile()
+    fetchProfile().catch((error) => {
+      console.error("Error loading profile", error)
+      if (active) {
+        setProfileError("Unable to load profile.")
+        setIsLoadingProfile(false)
+      }
+    })
     return () => {
       active = false
     }
