@@ -71,6 +71,7 @@ export default function Opportunity() {
         <div className="w-full max-w-(--breakpoint-xl) px-4 sm:px-6 lg:px-8">
           <div className="mb-4 flex justify-between">
             <h1 className="mb-4 text-3xl font-bold">{opportunity.title}</h1>
+            {/* TODO: Disable Button if already applied*/}
             <Button
               nativeButton={false}
               render={
