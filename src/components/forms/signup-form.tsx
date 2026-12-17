@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { Controller, useForm } from "react-hook-form"
 import { supabase } from "@/lib/supabaseClient.ts"
 import * as z from "zod"
+import { ShowPassword } from "@/components/forms/ShowPassword.tsx"
 
 import { Button } from "@/components/ui/button.tsx"
 import {
@@ -64,6 +65,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
       confirmPassword: "",
     },
   })
+
 
   async function onSubmit(data: z.infer<typeof formSchema>) {
     setError(null)
@@ -177,7 +179,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
               render={({ field, fieldState }) => (
                 <Field>
                   <FieldLabel htmlFor="password">Password</FieldLabel>
-                  <Input
+                  <ShowPassword
                     id="password"
                     type="password"
                     autoComplete="new-password"
@@ -202,7 +204,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
                   <FieldLabel htmlFor="confirmPassword">
                     Confirm Password
                   </FieldLabel>
-                  <Input
+                  <ShowPassword
                     id="confirmPassword"
                     type="password"
                     autoComplete="new-password"

@@ -22,6 +22,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field.tsx"
 import { supabase } from "@/lib/supabaseClient.ts"
+import { ShowPassword } from "@/components/forms/ShowPassword.tsx"
 
 const formSchema = z.object({
   email: z.email({ message: "Invalid email address" }),
@@ -100,7 +101,7 @@ export function LoginForm({
                         Forgot your password?
                       </a> {/* TODO: Implement password reset */}
                     </div>
-                    <Input
+                    <ShowPassword
                       id="password"
                       type="password"
                       autoComplete="current-password"
